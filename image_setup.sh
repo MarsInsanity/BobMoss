@@ -57,7 +57,8 @@ case "$UNIT" in
   a10mini) UBOOT_OPTIN="panel-id low-battery" ;;
   xumini) UBOOT_OPTIN="uboot-dtb low-battery" ;;
   v10)    UBOOT_OPTIN="low-battery" ;;
-  # The RG351P's dts powers off below 3.4 V (power_off_thresd), so U-Boot stops there too.
+  # The RG351P's battery cut-off is 3.4 V (power_off_thresd in its dts, patches/rg351p/kernel-5.10;
+  # spruce saves and shuts down there), so U-Boot stops there too.
   rg351p) UBOOT_OPTIN="uboot-dtb low-battery-3v4" ;;
   *)      UBOOT_OPTIN="" ;;
 esac
