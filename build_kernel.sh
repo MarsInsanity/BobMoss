@@ -126,6 +126,13 @@ fi
 make ARCH=arm64 ${KERNEL_CROSS:+CROSS_COMPILE=$KERNEL_CROSS} ${DEF_CONFIG}
 # FunctionFS for adbd's USB gadget.
 scripts/config --enable USB_CONFIGFS_F_FS
+# RG351P on 5.10: no hid-oshpb. It takes the internal pad (1209:3100) from hid-generic, renames
+# and renumbers it ("GO-Super Gamepad", d-pad as keys) and holds pwm0 for its own rumble, which
+# buzzes on every probe. spruce's RG351P input, pad proxy and rumble are built on the
+# hid-generic device the 4.4 kernel gives.
+if [ "$KERNEL_SERIES" == "5.10" ] && [ "$UNIT" == "rg351p" ]; then
+  scripts/config --disable HID_OSHPB
+fi
 make ARCH=arm64 ${KERNEL_CROSS:+CROSS_COMPILE=$KERNEL_CROSS} olddefconfig
 CFLAGS=-Wno-deprecated-declarations make -j$(nproc) ARCH=arm64 CROSS_COMPILE=${KERNEL_CROSS:-aarch64-linux-gnu-} modules_prepare
 CFLAGS=-Wno-deprecated-declarations make -j$(nproc) ARCH=arm64 CROSS_COMPILE=${KERNEL_CROSS:-aarch64-linux-gnu-} Image dtbs modules
