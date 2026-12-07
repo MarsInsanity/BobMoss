@@ -91,7 +91,8 @@ elif [ "$UNIT" == "v10" ] || [ "$UNIT" == "rg351p" ]; then
   # The RG351P's panel is the same 320x480 portrait one, so it shares the V10's logos.
   sudo cp logos/v10/logo.bmp ${mountpoint}/logo.bmp
 elif [ "$UNIT" == "rg552" ]; then
-  # 1152x1920 portrait panel booted with fbcon=rotate:3: logos/make-logo.py 1152 1920 --rotate-ccw --scale 2.4.
+  # 1152x1920 portrait panel booted with fbcon=rotate:3: logos/make-logo.py 1152 1920 --rotate-ccw --minimal
+  # (logo-firstboot.bmp: --scale 2.4 --status "Setting up the card for its first boot", the status line sized to the panel).
   # No U-Boot splash here (mainline U-Boot has no driver for its DSI panel); bootlogo.service draws it.
   sudo cp logos/rg552/logo.bmp ${mountpoint}/logo.bmp
 else

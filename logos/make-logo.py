@@ -6,8 +6,9 @@
 #     portrait panel booted with fbcon=rotate:1 / rotate:3); --rotate-180: an upside-down panel (the V4);
 #     --status: add oakMOSS's grey status line. A .png out is 8-bit grey, for the RK3566 kernel logo.
 #     --minimal: the Miniloong's logo instead (make-miniloong-logos.py), the bare tree on #141414.
-#     Panels shorter than 480 px get the layout scaled down to fit; --scale K sets logo()'s layout scale
-#     instead (the RG552's 1920x1152 panel: --scale 2.4, the 480-line layout grown to its 1152 lines).
+#     Panels shorter than 480 px get the layout scaled down to fit; --scale K sets the layout scale
+#     instead (the RG552's 1920x1152 panel: --scale 2.4, the 480-line layout grown to its 1152 lines;
+#     with --minimal it sizes only the status line, the tree being a quarter of the height anyway).
 import importlib.util
 import os
 import sys
@@ -48,16 +49,16 @@ def logo(w, h, label="dArkMoss", status=None, scale=None):
     return im.convert("RGB")
 
 
-def minimal(w, h, status=None):
+def minimal(w, h, status=None, scale=None):
     # The Miniloong's logo: the bare tree a quarter of the height tall, centred; the status line
-    # as logo()'s, in the strip under the tree.
+    # as logo()'s, in the strip under the tree (sized by scale as logo()'s is).
     spec = importlib.util.spec_from_file_location("mml", os.path.join(os.path.dirname(TREE), "make-miniloong-logos.py"))
     mml = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mml)
     mml.check_tree()
     im = mml.logo(w, h).convert("RGB")
     if status:
-        small = ImageFont.truetype(FONT, round(22 * min(1.0, min(w, h) / 480)))
+        small = ImageFont.truetype(FONT, round(22 * (scale or min(1.0, min(w, h) / 480))))
         sasc, sdesc = small.getmetrics()
         d = ImageDraw.Draw(im)
         below = (h + h / 4) / 2
@@ -76,11 +77,10 @@ if __name__ == "__main__":
         i = argv.index("--scale")
         scale = float(argv[i + 1])
         del argv[i:i + 2]
-    if "--minimal" in argv:
-        draw = minimal
-    else:
-        def draw(w, h, status=None):
-            return logo(w, h, status=status, scale=scale)
+    style = minimal if "--minimal" in argv else logo
+
+    def draw(w, h, status=None):
+        return style(w, h, status=status, scale=scale)
     args = [a for a in argv if a not in ("--rotate-cw", "--rotate-ccw", "--rotate-180", "--minimal")]
     if len(args) != 3:
         sys.exit("usage: make-logo.py <width> <height> <out.bmp|out.png> [--rotate-cw|--rotate-ccw|--rotate-180] "
