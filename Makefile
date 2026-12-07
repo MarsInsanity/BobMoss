@@ -23,7 +23,7 @@ ifeq ($(DEBIAN_CODE_NAME),)
 endif
 
 all:
-	@echo "Please specify a valid build target. dArkMoss targets: make rgb30, make miniloong, make a10mini, make g350, make v10, make xumini, make rg353m, make e5plus, make rg552"
+	@echo "Please specify a valid build target. dArkMoss targets: make rgb30, make miniloong, make a10mini, make g350, make v10, make rg351p, make xumini, make xu10, make rg353m, make e5plus, make rg552"
 
 a10mini:
 	$(info dArkOS will be built using the $(DEBIAN_CODE_NAME) release of Debian.)
@@ -53,6 +53,13 @@ xumini:
 	@sleep 5
 	./build_xumini.sh
 
+xu10:
+	$(info dArkOS will be built using the $(DEBIAN_CODE_NAME) release of Debian.)
+	$(info debian building caching enabled? ${ENABLE_CACHE})
+	$(info adding armhf 32bit userspace? ${BUILD_ARMHF})
+	@sleep 5
+	./build_xu10.sh
+
 miniloong:
 	$(info dArkOS will be built using the $(DEBIAN_CODE_NAME) release of Debian.)
 	$(info debian building caching enabled? ${ENABLE_CACHE})
@@ -74,6 +81,13 @@ v10:
 	$(info adding armhf 32bit userspace? ${BUILD_ARMHF})
 	@sleep 5
 	./build_v10.sh
+
+rg351p:
+	$(info dArkOS will be built using the $(DEBIAN_CODE_NAME) release of Debian.)
+	$(info debian building caching enabled? ${ENABLE_CACHE})
+	$(info adding armhf 32bit userspace? ${BUILD_ARMHF})
+	@sleep 5
+	./build_rg351p.sh
 
 rgb20pro:
 	$(info dArkOS will be built using the $(DEBIAN_CODE_NAME) release of Debian.)

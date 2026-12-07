@@ -37,9 +37,11 @@ if [ "$ARCH" == "arm-linux-gnueabihf" ]; then
     export CFLAGS=\"-Wno-error=int-conversion\" &&
     if [ ! -d ${CORE_BUILDS_CHIPSET}_core_builds ]; then git clone https://github.com/christianhaitian/${CORE_BUILDS_CHIPSET}_core_builds.git; fi &&
     cd ${CORE_BUILDS_CHIPSET}_core_builds &&
+    if [[ ${KERNEL_SERIES} == \"5.10\" ]]; then sed -i -e 's/-DSDL_VULKAN=OFF/-DSDL_VULKAN=ON/' -e 's/--disable-video-vulkan/--enable-video-vulkan/' scripts/sdl2.sh scripts/sdl3.sh; fi &&
     if [[ ${UNIT} == *\"miniloong\"* ]]; then cp patches/${UNIT}/sdl2/*.patch patches/.; fi &&
     if [[ ${UNIT} == \"e5plus\" ]]; then sed 's/HAL_TRANSFORM_ROT_270/HAL_TRANSFORM_ROT_90/' patches/miniloong/sdl2/sdl2-patch-0004-miniloong-rotate-kmsdrm.patch > patches/sdl2-patch-0004-miniloong-rotate-kmsdrm.patch && grep -q HAL_TRANSFORM_ROT_90 patches/sdl2-patch-0004-miniloong-rotate-kmsdrm.patch; fi &&
     if [[ ${UNIT} == \"xumini\" ]]; then cp -f /home/ark/xumini_sdl2_patch/*.patch patches/.; fi &&
+    if [[ ${KERNEL_SERIES} == \"5.10\" ]]; then sed -i -e 's/^+\( *\)KMSDRM_InitRotateBuffer(_this/+\1if (!is_vulkan) KMSDRM_InitRotateBuffer(_this/' -e 's/^+\( *\)c_RkRgaDeInit();/+\1if (!is_vulkan) c_RkRgaDeInit();/' -e 's/^+\( *\)for (int i = 0; i < RGA_BUFFERS_MAX; ++i) {\$/+\1if (!is_vulkan) for (int i = 0; i < RGA_BUFFERS_MAX; ++i) {/' patches/sdl2-patch-0004-*.patch && grep -q 'if (!is_vulkan) KMSDRM_InitRotateBuffer' patches/sdl2-patch-0004-*.patch; fi &&
     chmod 777 builds-alt.sh &&
     eatmydata ./builds-alt.sh sdl2 &&
     cd SDL/${sub_folder} &&
@@ -49,9 +51,11 @@ else
   sudo chroot ${CHROOT_DIR}/ bash -c "source /root/.bashrc && cd /home/ark &&
     if [ ! -d ${CORE_BUILDS_CHIPSET}_core_builds ]; then git clone https://github.com/christianhaitian/${CORE_BUILDS_CHIPSET}_core_builds.git; fi &&
     cd ${CORE_BUILDS_CHIPSET}_core_builds &&
+    if [[ ${KERNEL_SERIES} == \"5.10\" ]]; then sed -i -e 's/-DSDL_VULKAN=OFF/-DSDL_VULKAN=ON/' -e 's/--disable-video-vulkan/--enable-video-vulkan/' scripts/sdl2.sh scripts/sdl3.sh; fi &&
     if [[ ${UNIT} == *\"miniloong\"* ]]; then cp patches/${UNIT}/sdl2/*.patch patches/.; fi &&
     if [[ ${UNIT} == \"e5plus\" ]]; then sed 's/HAL_TRANSFORM_ROT_270/HAL_TRANSFORM_ROT_90/' patches/miniloong/sdl2/sdl2-patch-0004-miniloong-rotate-kmsdrm.patch > patches/sdl2-patch-0004-miniloong-rotate-kmsdrm.patch && grep -q HAL_TRANSFORM_ROT_90 patches/sdl2-patch-0004-miniloong-rotate-kmsdrm.patch; fi &&
     if [[ ${UNIT} == \"xumini\" ]]; then cp -f /home/ark/xumini_sdl2_patch/*.patch patches/.; fi &&
+    if [[ ${KERNEL_SERIES} == \"5.10\" ]]; then sed -i -e 's/^+\( *\)KMSDRM_InitRotateBuffer(_this/+\1if (!is_vulkan) KMSDRM_InitRotateBuffer(_this/' -e 's/^+\( *\)c_RkRgaDeInit();/+\1if (!is_vulkan) c_RkRgaDeInit();/' -e 's/^+\( *\)for (int i = 0; i < RGA_BUFFERS_MAX; ++i) {\$/+\1if (!is_vulkan) for (int i = 0; i < RGA_BUFFERS_MAX; ++i) {/' patches/sdl2-patch-0004-*.patch && grep -q 'if (!is_vulkan) KMSDRM_InitRotateBuffer' patches/sdl2-patch-0004-*.patch; fi &&
     chmod 777 builds-alt.sh &&
     eatmydata ./builds-alt.sh sdl2 &&
     cd SDL/build &&
@@ -60,9 +64,9 @@ else
 fi
 
 extension=$(sudo grep -oP '(?<=extension=").*?(?=")' ${CHROOT_DIR}/home/ark/${CORE_BUILDS_CHIPSET}_core_builds/scripts/sdl2.sh)
-if [ "$UNIT" == "v10" ]; then
-  # V10: the stock odroidgoa RGA ROT_270 build (the "...rotated" one) for
-  # its 320x480 portrait panel, not the a10miniv4 rotate180 pass that
+if [ "$UNIT" == "v10" ] || [ "$UNIT" == "rg351p" ]; then
+  # V10, RG351P: the stock odroidgoa RGA ROT_270 build (the "...rotated" one) for
+  # their 320x480 portrait panel, not the a10miniv4 rotate180 pass that
   # "make install" leaves in place (see xumini below).
   sudo chroot ${CHROOT_DIR}/ bash -c "cp -f /home/ark/${CORE_BUILDS_CHIPSET}_core_builds/sdl2-${BITNESS}/libSDL2-2.0.so.0.$extension.rotated /usr/lib/${ARCH}/libSDL2-2.0.so.0.$extension"
 elif [ "$UNIT" == "rg552" ]; then
@@ -81,7 +85,7 @@ elif [ "$UNIT" == "a10mini" ]; then
   sudo mkdir -p Arkbuild/usr/local/share/a10mini
   sudo cp -f ${CHROOT_DIR}/home/ark/${CORE_BUILDS_CHIPSET}_core_builds/sdl2-${BITNESS}/libSDL2-2.0.so.0.$extension Arkbuild/usr/local/share/a10mini/sdl${BITNESS}-a10
   sudo cp -f ${CHROOT_DIR}/home/ark/${CORE_BUILDS_CHIPSET}_core_builds/sdl2-${BITNESS}/libSDL2-2.0.so.0.$extension.a10miniv4 Arkbuild/usr/local/share/a10mini/sdl${BITNESS}-v4
-elif [[ "$UNIT" != *"rgb10"* ]] && [ "$UNIT" != "v10" ] && [ "$UNIT" != "rk2020" ] && [ "$CHIPSET" == "rk3326" ]; then
+elif [[ "$UNIT" != *"rgb10"* ]] && [ "$UNIT" != "v10" ] && [ "$UNIT" != "rg351p" ] && [ "$UNIT" != "rk2020" ] && [ "$CHIPSET" == "rk3326" ]; then
   sudo chroot ${CHROOT_DIR}/ bash -c "cp -f /home/ark/${CORE_BUILDS_CHIPSET}_core_builds/sdl2-${BITNESS}/libSDL2-2.0.so.0.$extension /usr/lib/${ARCH}/."
 fi
 sudo chroot ${CHROOT_DIR}/ bash -c "ln -sfv /usr/lib/${ARCH}/libSDL2.so /usr/lib/${ARCH}/libSDL2-2.0.so.0"

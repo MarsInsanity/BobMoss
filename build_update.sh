@@ -25,8 +25,10 @@ case "$UNIT" in
   a10mini)   DMUPD_PLATFORM="A10Mini" ;;
   g350)      DMUPD_PLATFORM="G350" ;;
   v10)       DMUPD_PLATFORM="V10" ;;
+  rg351p)    DMUPD_PLATFORM="RG351P" ;;
   xumini)    DMUPD_PLATFORM="XUMiniM" ;;
   e5plus)    DMUPD_PLATFORM="E5Plus" ;;
+  xu10)      DMUPD_PLATFORM="XU10" ;;
   rg552)     DMUPD_PLATFORM="RG552" ;;
   *)         DMUPD_PLATFORM="" ;;
 esac
@@ -138,6 +140,10 @@ cat >> "$WORK/remove.list" <<'EOF'
 /etc/initramfs-tools/scripts/init-top/darkmoss-loading
 /boot/logo-boot.bmp
 EOF
+# Charge mode on a unit left out of it (scripts/charge-mode/install.sh): an earlier build may have put it there.
+if [ "${CHARGE_MODE:-}" != "y" ] && declare -F charge_mode_paths > /dev/null; then
+  charge_mode_paths >> "$WORK/remove.list"
+fi
 
 sort -u "$WORK/unowned" "$WORK/changed" | grep -Ev -f "$WORK/exclude" | sed 's#^/##' > "$WORK/layer"
 

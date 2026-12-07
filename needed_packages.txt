@@ -3,6 +3,7 @@ alsa-utils
 brightnessctl
 bsdextrautils
 btrfs-progs
+busybox
 ccache
 cloud-guest-utils
 cmake
@@ -85,6 +86,7 @@ rsync
 rustc
 samba
 sshpass
+libnss-myhostname
 systemd-timesyncd
 tar
 unzip
