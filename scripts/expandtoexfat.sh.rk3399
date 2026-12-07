@@ -15,8 +15,17 @@ height="26"
 width="96"
 
 # RG552: two SD slots and detection-order mmcblk numbering, so the disk is
-# whichever one holds the root, not a fixed mmcblk0.
+# whichever one holds the root, not a fixed mmcblk0. Booted without an
+# initramfs, btrfs reports the root as /dev/root, which is not in /dev (as
+# mount-spruce.sh's root_source found): then the kernel command line's
+# root=PARTUUID names it.
 root_dev=$(findmnt -no SOURCE / | sed 's/\[.*//')
+if [ ! -b "$root_dev" ]; then
+	root_dev=$(sed -n 's/.*\(^\| \)root=\([^ ]*\).*/\2/p' /proc/cmdline)
+	case "$root_dev" in
+		UUID=*|PARTUUID=*|LABEL=*) root_dev=$(findfs "$root_dev" 2>/dev/null) ;;
+	esac
+fi
 primary_block=$(lsblk -no PKNAME "$root_dev" | head -n 1)
 [ -n "$primary_block" ] || primary_block=mmcblk0
 partition_type=$(findmnt -no FSTYPE /)
